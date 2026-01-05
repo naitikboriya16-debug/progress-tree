@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArborLearn | Focus & Grow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        /* --- Animations --- */
+        @keyframes sway {
+            0%, 100% { transform: rotate(-1deg); }
+            50% { transform: rotate(1deg); }
+        }
+        .tree-animation { animation: sway 4s ease-in-out infinite; }
+        
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+        .btn-pulse { animation: pulse-soft 2s infinite; }
+
+        /* Timer Circular Progress Logic */
+        .timer-circle {
+            transition: stroke-dashoffset 1s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        /* Hide scrollbar for clean UI */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#F9F8F4] text-[#2D2D2D] relative overflow-x-hidden">
+
+    <div id="dashboard-view" class="transition-opacity duration-300">
+        
+        <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200 px-6 py-4">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center shadow-lg text-white">
+                        <i class="ph-bold ph-tree text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-emerald-900">ArborLearn</span>
+                </div>
+                
+                <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600">
+                    <div class="flex items-center gap-2 bg-orange-50 text-orange-700 px-4 py-2 rounded-full border border-orange-100">
+                        <i class="ph-fill ph-fire"></i> <span id="streak-display">12 Day Streak</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="ph-bold ph-coin text-amber-500"></i>
+                        <span>1,240 XP</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto p-6 grid grid-cols-12 gap-8">
+            
+            <aside class="col-span-12 lg:col-span-3 space-y-6">
+                <div class="bg-emerald-900 rounded-[2rem] p-6 text-white shadow-xl shadow-emerald-100/50">
+                    <h3 class="text-lg font-bold mb-1 flex items-center gap-2">
+                        <i class="ph-fill ph-plant"></i> Root Strength
+                    </h3>
+                    <p class="text-emerald-300 text-xs mb-6 uppercase tracking-wider font-bold">Habit Consistency</p>
+                    
+                    <div class="flex items-end justify-between gap-1 h-24 mb-4">
+                        <div class="w-full bg-emerald-800 h-[40%] rounded-t-md"></div>
+                        <div class="w-full bg-emerald-800 h-[60%] rounded-t-md"></div>
+                        <div class="w-full bg-emerald-400 h-[90%] rounded-t-md shadow-[0_0_15px_rgba(52,211,153,0.5)]"></div>
+                        <div class="w-full bg-emerald-800 h-[30%] rounded-t-md"></div>
+                        <div class="w-full bg-emerald-800 h-[50%] rounded-t-md"></div>
+                        <div class="w-full bg-white/20 h-[10%] rounded-t-md"></div> </div>
+                    <p class="text-xs italic opacity-80">"Complete a focus session to grow today's root."</p>
+                </div>
+
+                <div class="bg-white rounded-[2rem] p-6 border border-stone-200 shadow-sm">
+                    <h3 class="font-bold text-stone-800 mb-4 flex justify-between">Schedule <span class="text-stone-400 text-xs">Today</span></h3>
+                    <div class="space-y-3">
+                        <div class="flex gap-3 items-start">
+                            <span class="text-xs font-bold text-stone-400 mt-1">10:00</span>
+                            <div class="bg-emerald-50 border-l-4 border-emerald-500 p-2 rounded w-full">
+                                <p class="text-xs font-bold text-emerald-900">UI Design Principles</p>
+                                <p class="text-[10px] text-emerald-600">Goal: Frontend Mastery</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 items-start">
+                            <span class="text-xs font-bold text-stone-400 mt-1">14:00</span>
+                            <div class="bg-stone-50 border-l-4 border-stone-300 p-2 rounded w-full opacity-60">
+                                <p class="text-xs font-bold text-stone-700">React Hooks Review</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="col-span-12 lg:col-span-6 flex flex-col items-center">
+                <div class="w-full bg-white rounded-[3rem] p-12 border border-stone-100 shadow-sm relative overflow-hidden flex flex-col items-center min-h-[500px]">
+                    <div class="absolute top-8 left-8">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-stone-400">Tree Stage</span>
+                        <h2 class="text-2xl font-bold text-stone-800">Young Silver Oak</h2>
+                    </div>
+
+                    <div class="tree-container relative mt-20 scale-110">
+                        <div class="w-6 h-64 bg-gradient-to-t from-stone-800 to-stone-600 rounded-full mx-auto relative z-10">
+                            <div class="absolute bottom-40 -left-16 w-20 h-3 bg-stone-700 rounded-full -rotate-[30deg] origin-right"></div>
+                            <div class="absolute bottom-48 -right-12 w-16 h-3 bg-stone-700 rounded-full rotate-[20deg] origin-left"></div>
+                            <div class="absolute -top-16 -left-20 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl"></div>
+                            <div class="absolute -top-10 -left-10 w-24 h-24 bg-emerald-500 rounded-full shadow-inner border-4 border-emerald-400"></div>
+                            <div class="absolute -top-4 right-0 w-20 h-20 bg-emerald-600 rounded-full shadow-inner border-4 border-emerald-500"></div>
+                            <div class="absolute top-12 -left-14 w-16 h-16 bg-emerald-400 rounded-full shadow-inner border-4 border-emerald-300"></div>
+                            <div class="absolute top-0 left-4 w-6 h-6 bg-amber-400 rounded-full border-2 border-white shadow-md animate-bounce"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-8 text-center w-full max-w-xs">
+                        <button onclick="openFocusMode()" class="w-full bg-stone-900 text-white px-8 py-4 rounded-full font-bold shadow-xl btn-pulse hover:bg-black transition flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-timer"></i> Start Focus Session
+                        </button>
+                        <p class="text-stone-400 text-xs mt-4 italic">Next growth reward: 25 mins of focus</p>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="col-span-12 lg:col-span-3 space-y-6">
+                <div class="bg-white rounded-[2rem] p-6 border border-stone-200 shadow-sm h-full">
+                    <h3 class="font-bold text-stone-800 mb-4">Goal Tracker</h3>
+                    
+                    <div class="mb-6">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="font-bold text-stone-700">Learn React.js</span>
+                            <span class="text-emerald-600 font-bold">75%</span>
+                        </div>
+                        <div class="w-full bg-stone-100 rounded-full h-2">
+                            <div class="bg-emerald-500 h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                        <p class="text-[10px] text-stone-400 mt-1">Deadline: Oct 24</p>
+                    </div>
+
+                    <h4 class="text-xs font-bold text-stone-400 uppercase tracking-widest mb-3">Priority Tasks</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-start gap-3 p-2 hover:bg-stone-50 rounded-lg cursor-pointer">
+                            <div class="w-5 h-5 rounded border-2 border-stone-300"></div>
+                            <div>
+                                <p class="text-xs font-bold text-stone-800">Complete Component Lifecycle</p>
+                                <span class="text-[10px] bg-red-100 text-red-700 px-1 rounded">High</span>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-2 hover:bg-stone-50 rounded-lg cursor-pointer">
+                            <div class="w-5 h-5 rounded border-2 border-stone-300"></div>
+                            <div>
+                                <p class="text-xs font-bold text-stone-800">Read about Hooks</p>
+                                <span class="text-[10px] bg-blue-100 text-blue-700 px-1 rounded">Medium</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <div id="focus-overlay" class="fixed inset-0 bg-[#F9F8F4] z-50 hidden opacity-0 transition-opacity duration-300 flex flex-col">
+        
+        <div class="px-8 py-6 flex justify-between items-center border-b border-stone-200">
+            <button onclick="closeFocusMode()" class="text-stone-500 hover:text-stone-900 flex items-center gap-2 text-sm font-bold">
+                <i class="ph-bold ph-arrow-left"></i> Back to Grove
+            </button>
+            <div class="text-center">
+                <h2 class="text-lg font-bold text-stone-800">Focus Studio</h2>
+                <p class="text-xs text-stone-400">Planting seeds of knowledge</p>
+            </div>
+            <div class="w-20"></div> </div>
+
+        <div class="flex-1 max-w-6xl mx-auto w-full grid grid-cols-12 gap-8 p-8 h-full">
+            
+            <div class="col-span-12 lg:col-span-4 bg-white rounded-3xl p-6 border border-stone-200 shadow-sm flex flex-col">
+                <h3 class="font-bold text-stone-800 mb-4">1. Select Your Mission</h3>
+                
+                <div class="flex-1 overflow-y-auto space-y-3 no-scrollbar pr-2">
+                    <div onclick="selectTask(this, 'Complete Component Lifecycle')" class="task-item border-2 border-emerald-500 bg-emerald-50 rounded-xl p-4 cursor-pointer transition-all">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="bg-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded">GOAL: React Mastery</span>
+                            <i class="ph-fill ph-check-circle text-emerald-600 text-xl"></i>
+                        </div>
+                        <p class="font-bold text-stone-800 text-sm">Complete Component Lifecycle</p>
+                        <p class="text-xs text-stone-500 mt-1">Est. 2 Pomodoros</p>
+                    </div>
+
+                    <div onclick="selectTask(this, 'Read about React Hooks')" class="task-item border border-stone-200 hover:border-emerald-300 bg-white rounded-xl p-4 cursor-pointer transition-all">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="bg-stone-100 text-stone-500 text-[10px] font-bold px-2 py-1 rounded">GOAL: Reading</span>
+                            <div class="w-5 h-5 rounded-full border-2 border-stone-300"></div>
+                        </div>
+                        <p class="font-bold text-stone-800 text-sm">Read about React Hooks</p>
+                        <p class="text-xs text-stone-500 mt-1">Est. 1 Pomodoro</p>
+                    </div>
+
+                     <div class="mt-4 flex gap-2">
+                        <input type="text" placeholder="Add new task..." class="w-full bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                        <button class="bg-stone-800 text-white rounded-lg px-3"><i class="ph-bold ph-plus"></i></button>
+                     </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-5 flex flex-col items-center justify-center">
+                
+                <div class="mb-8 text-center">
+                    <span class="text-xs font-bold text-stone-400 uppercase tracking-widest">Current Focus</span>
+                    <h1 id="current-task-display" class="text-2xl font-bold text-stone-800 mt-2">Complete Component Lifecycle</h1>
+                </div>
+
+                <div class="relative w-72 h-72 flex items-center justify-center">
+                    <svg class="w-full h-full transform -rotate-90">
+                        <circle cx="144" cy="144" r="130" stroke="#E7E5E4" stroke-width="12" fill="none"></circle>
+                        <circle id="progress-ring" cx="144" cy="144" r="130" stroke="#059669" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="816" stroke-dashoffset="0" class="timer-circle"></circle>
+                    </svg>
+                    
+                    <div class="absolute text-center">
+                        <div id="timer-display" class="text-6xl font-bold text-stone-800 font-mono">25:00</div>
+                        <p id="timer-label" class="text-stone-400 font-bold text-sm mt-2">FOCUS MODE</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-10">
+                    <button onclick="toggleTimer()" id="start-btn" class="bg-emerald-600 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-xl hover:scale-105 transition text-2xl">
+                        <i class="ph-fill ph-play"></i>
+                    </button>
+                    <button onclick="resetTimer()" class="bg-stone-200 text-stone-600 w-16 h-16 rounded-full flex items-center justify-center hover:bg-stone-300 transition text-2xl">
+                        <i class="ph-fill ph-arrow-counter-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-3 space-y-6">
+                <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm">
+                    <h3 class="font-bold text-stone-800 mb-4">Session Stats</h3>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm text-stone-500">Completed Today</span>
+                        <span class="font-bold text-emerald-600">3 / 8</span>
+                    </div>
+                    <div class="flex gap-1 mb-6">
+                        <div class="h-2 w-full bg-emerald-500 rounded-full"></div>
+                        <div class="h-2 w-full bg-emerald-500 rounded-full"></div>
+                        <div class="h-2 w-full bg-emerald-500 rounded-full"></div>
+                        <div class="h-2 w-full bg-stone-200 rounded-full"></div>
+                        <div class="h-2 w-full bg-stone-200 rounded-full"></div>
+                    </div>
+                    <div class="bg-orange-50 p-4 rounded-xl border border-orange-100">
+                        <div class="flex gap-2 items-center text-orange-800 font-bold text-sm mb-1">
+                            <i class="ph-fill ph-plant"></i> Growth Impact
+                        </div>
+                        <p class="text-xs text-orange-700">Finishing this session adds <span class="font-bold">+50 XP</span> and waters your tree.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm">
+                    <h3 class="font-bold text-stone-800 mb-4">Timer Settings</h3>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm text-stone-600">Focus Duration</span>
+                        <span class="text-xs font-bold bg-stone-100 px-2 py-1 rounded">25 min</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-stone-600">Short Break</span>
+                        <span class="text-xs font-bold bg-stone-100 px-2 py-1 rounded">5 min</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const dashboard = document.getElementById('dashboard-view');
+        const overlay = document.getElementById('focus-overlay');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerLabel = document.getElementById('timer-label');
+        const progressRing = document.getElementById('progress-ring');
+        const startBtnIcon = document.querySelector('#start-btn i');
+        const currentTaskLabel = document.getElementById('current-task-display');
+
+        // --- Timer State ---
+        let timeLeft = 25 * 60; // 25 minutes in seconds
+        let totalTime = 25 * 60;
+        let isRunning = false;
+        let timerInterval = null;
+        let isFocusMode = true; // true = focus, false = break
+        const CIRCUMFERENCE = 816; // 2 * PI * r (approx)
+
+        // --- Navigation Logic ---
+        function openFocusMode() {
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                dashboard.classList.add('opacity-0'); // Fade out dashboard
+            }, 10);
+        }
+
+        function closeFocusMode() {
+            overlay.classList.add('opacity-0');
+            dashboard.classList.remove('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- Timer Core Logic ---
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Update Circle
+            const offset = CIRCUMFERENCE - (timeLeft / totalTime) * CIRCUMFERENCE;
+            progressRing.style.strokeDashoffset = offset;
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            isRunning = true;
+            startBtnIcon.classList.replace('ph-play', 'ph-pause');
+            
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    completeSession();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            startBtnIcon.classList.replace('ph-pause', 'ph-play');
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = isFocusMode ? 25 * 60 : 5 * 60;
+            totalTime = timeLeft;
+            updateDisplay();
+        }
+
+        // --- Gamification & Mode Switching ---
+        function completeSession() {
+            pauseTimer();
+            
+            // Audio Cue (Visual alert for prototype)
+            alert(isFocusMode ? "🎉 Focus Session Complete! +50 XP" : "☕ Break Over! Back to work.");
+
+            if (isFocusMode) {
+                // Switch to Break
+                isFocusMode = false;
+                timeLeft = 5 * 60; // 5 min break
+                timerLabel.textContent = "BREAK TIME";
+                progressRing.style.stroke = "#3b82f6"; // Blue for break
+                // Update Logic: Here we would send API call to update XP
+            } else {
+                // Switch back to Focus
+                isFocusMode = true;
+                timeLeft = 25 * 60;
+                timerLabel.textContent = "FOCUS MODE";
+                progressRing.style.stroke = "#059669"; // Green for focus
+            }
+            
+            totalTime = timeLeft;
+            updateDisplay();
+        }
+
+        // --- Task Logic ---
+        function selectTask(element, taskName) {
+            // Visual selection logic
+            document.querySelectorAll('.task-item').forEach(el => {
+                el.classList.remove('border-2', 'border-emerald-500', 'bg-emerald-50');
+                el.classList.add('border', 'border-stone-200', 'bg-white');
+                // Reset icon to circle
+                const icon = el.querySelector('.ph-check-circle');
+                if(icon) {
+                    const circleDiv = document.createElement('div');
+                    circleDiv.className = "w-5 h-5 rounded-full border-2 border-stone-300";
+                    icon.replaceWith(circleDiv);
+                }
+            });
+
+            // Set Active
+            element.classList.remove('border', 'border-stone-200', 'bg-white');
+            element.classList.add('border-2', 'border-emerald-500', 'bg-emerald-50');
+            
+            // Change circle to check
+            const circle = element.querySelector('.w-5.h-5');
+            if(circle) {
+                const icon = document.createElement('i');
+                icon.className = "ph-fill ph-check-circle text-emerald-600 text-xl";
+                circle.replaceWith(icon);
+            }
+
+            // Update Header
+            currentTaskLabel.textContent = taskName;
+        }
+
+        // Initialize
+        updateDisplay();
+    </script>
+</body>
+</html>
